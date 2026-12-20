@@ -1,0 +1,7 @@
+# Local agent job contract (v1)
+
+A human operator can run `python3 agent_job.py examples/job.preview.json`. A trusted caller such as Codex or a local-model wrapper can provide an equivalent file or send UTF-8 JSON via stdin by using `-`. The adapter validates the request and calls the existing CLI; it does not launch a server, load a model, give a model tool permissions, or execute its prose as shell/Python.
+
+Required fields (no extras or duplicate keys): integer `version: 1`, `mode` from `smoke|preview|full|build`, an ASCII `name` matching `[A-Za-z0-9_-]{1,64}`, and a single-line `brief` of 1–1000 characters. The brief uses the same preset vocabulary as the ordinary CLI. Total request size is limited to 8192 bytes. The human operator, not JSON, must supply `--allow-full` for full rendering. The job cannot set executable, environment, extra CLI flags or the output directory.
+
+Successful stdout is one JSON object with `version`, `status: "ok"`, `mode`, `name`, and a `files` object of repository-relative paths. Runtime output goes to stderr. Known failures produce `status: "error"`, a message and nonzero exit status. Callers must also handle argument-parser errors and interruption. Output is always under `renders/<name>/`; work in a trusted local checkout. Each agent job atomically reserves a fresh name; use the ordinary CLI to resume a known, identical job. This is a local developer adapter, not a sandbox for untrusted remote jobs or untrusted administrators.

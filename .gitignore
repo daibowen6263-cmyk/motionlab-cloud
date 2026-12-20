@@ -1,0 +1,6 @@
+renders/
+__pycache__/
+.env*
+*.blend*
+*.mp4
+*.log
